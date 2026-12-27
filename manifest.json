@@ -9,7 +9,7 @@
   "icons": [
     {
       "src": "received_1734540438180762.jpeg",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/jpeg",
       "purpose": "any maskable"
     }
