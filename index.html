@@ -1,212 +1,152 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="bn"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ahasan's Mart</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<style>
-body{font-family:system-ui,sans-serif;background:#f6f7f9}
-.no-scrollbar::-webkit-scrollbar{display:none}
-.no-scrollbar{scrollbar-width:none}
-.card img{aspect-ratio:1;object-fit:cover}
-input,select,textarea{outline:none}
-</style>
-</head>
-<body>
-<header class="sticky top-0 z-40 bg-emerald-600 text-white shadow">
-<div class="max-w-6xl mx-auto px-3 py-3 flex items-center gap-3">
-<div class="text-xl font-extrabold whitespace-nowrap">🛒 Ahasan's Mart</div>
+<style>body{font-family:system-ui,sans-serif;background:#f6f7f9}.no-scrollbar::-webkit-scrollbar{display:none}.card img{aspect-ratio:1;object-fit:cover}input,select,textarea{outline:none}</style>
+</head><body>
+<header class="sticky top-0 z-40 bg-emerald-600 text-white shadow"><div class="max-w-6xl mx-auto px-3 py-3 flex items-center gap-3">
+<img id="logoImg" class="hidden w-11 h-11 rounded-full object-cover bg-white">
+<div id="logoText" class="text-xl font-extrabold whitespace-nowrap">🛒 Ahasan's Mart</div>
 <input id="search" placeholder="Product khujun..." class="flex-1 min-w-0 rounded-full px-4 py-2 text-gray-800">
 <button onclick="openCart()" class="relative text-2xl">🧺<span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-xs rounded-full px-1.5 py-0.5">0</span></button>
-</div>
-</header>
+</div></header>
 
 <main id="shop" class="max-w-6xl mx-auto px-3 pb-24">
-<div class="mt-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white p-5">
-<h1 class="text-2xl font-extrabold">Protidiner bazar, ek jaygay</h1>
-<p class="text-emerald-50 mt-1">Sera dam e sera product, order korun ghore boshei.</p>
-</div>
+<img id="bannerImg" class="hidden mt-3 w-full rounded-2xl object-cover" style="aspect-ratio:21/9">
+<div id="bannerText" class="mt-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white p-5"><h1 class="text-2xl font-extrabold">Protidiner bazar, ek jaygay</h1><p class="mt-1">Sera dam e sera product, order korun ghore boshei.</p></div>
+
+<img id="flashImg" class="hidden mt-4 w-full rounded-2xl object-cover" style="aspect-ratio:21/6">
+<div id="flashHead" class="hidden mt-4 bg-red-600 text-white rounded-2xl px-4 py-3 font-extrabold text-lg">⚡ Flash Sale</div>
+<div id="flashGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-3"></div>
 
 <div id="cats" class="flex gap-2 overflow-x-auto no-scrollbar py-4"></div>
 <h2 class="text-lg font-bold mb-3">Sokol Product</h2>
 <div id="grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
 <p id="empty" class="hidden text-center text-gray-500 py-16">Kono product pawa jayni.</p>
 </main>
+
+<div class="fixed right-4 bottom-4 z-50 flex flex-col gap-2">
+<a id="fbBtn" target="_blank" class="w-14 h-14 rounded-full bg-blue-600 text-white flex items-center justify-center text-3xl font-bold shadow-lg">f</a>
+<a id="waBtn" target="_blank" class="w-14 h-14 rounded-full bg-green-500 text-white flex items-center justify-center text-2xl shadow-lg">✆</a>
+</div>
+
 <div id="cartBox" class="hidden fixed inset-0 z-50 bg-black/50" onclick="if(event.target==this)closeCart()">
 <div class="absolute right-0 top-0 h-full w-full max-w-sm bg-white p-4 overflow-y-auto">
-<div class="flex justify-between items-center mb-4">
-<h3 class="text-lg font-bold">Amar Cart</h3>
-<button onclick="closeCart()" class="text-2xl">✕</button>
-</div>
+<div class="flex justify-between mb-4"><h3 class="text-lg font-bold">Amar Cart</h3><button onclick="closeCart()" class="text-2xl">✕</button></div>
 <div id="cartItems"></div>
-<div class="border-t mt-4 pt-3 flex justify-between font-bold text-lg"><span>Total</span><span id="cartTotal">৳0</span></div>
-<h4 class="font-bold mt-6 mb-2">Order er tothyo</h4>
+<h4 class="font-bold mt-6 mb-2">Customer Info</h4>
 <input id="cName" placeholder="Apnar nam" class="w-full border rounded-lg px-3 py-2 mb-2">
 <input id="cPhone" placeholder="Mobile number" class="w-full border rounded-lg px-3 py-2 mb-2">
-<textarea id="cAddr" placeholder="Thikana" class="w-full border rounded-lg px-3 py-2 mb-3"></textarea>
-<button onclick="placeOrder()" class="w-full bg-emerald-600 text-white font-bold rounded-full py-3">Order Confirm Korun</button>
-</div>
-</div>
+<textarea id="cAddr" placeholder="Puro thikana" class="w-full border rounded-lg px-3 py-2 mb-2"></textarea>
+<select id="cArea" onchange="renderCart()" class="w-full border rounded-lg px-3 py-2 mb-2"><option value="inside">Dhaka vitore</option><option value="outside">Dhaka bahire</option></select>
+<select id="cPay" onchange="payInfo()" class="w-full border rounded-lg px-3 py-2 mb-2"></select>
+<p id="payText" class="text-sm bg-emerald-50 rounded-lg p-2 mb-3"></p>
+<div class="border-t pt-3 space-y-1"><div class="flex justify-between"><span>Subtotal</span><span id="subTotal">৳0</span></div><div class="flex justify-between"><span>Delivery</span><span id="delTotal">৳0</span></div><div class="flex justify-between font-bold text-lg"><span>Total</span><span id="cartTotal">৳0</span></div></div>
+<button onclick="placeOrder()" class="w-full mt-4 bg-emerald-600 text-white font-bold rounded-full py-3">Order Confirm Korun</button>
+</div></div>
 
 <section id="admin" class="hidden max-w-4xl mx-auto px-3 py-6 pb-24">
 <h2 class="text-2xl font-extrabold mb-4">Admin Panel</h2>
 <div id="loginBox" class="bg-white rounded-2xl p-5 shadow">
 <input id="aEmail" type="email" placeholder="Admin email" class="w-full border rounded-lg px-3 py-2 mb-2">
 <input id="aPass" type="password" placeholder="Password" class="w-full border rounded-lg px-3 py-2 mb-3">
-<button onclick="login()" class="w-full bg-emerald-600 text-white font-bold rounded-full py-3">Login</button>
-</div>
+<button onclick="login()" class="w-full bg-emerald-600 text-white font-bold rounded-full py-3">Login</button></div>
+
 <div id="panel" class="hidden">
-<div class="flex justify-between items-center mb-3">
-<span class="font-bold">Product jog korun</span>
-<button onclick="logout()" class="text-red-500 font-bold">Logout</button>
+<div class="flex justify-between mb-3"><b>Site Settings</b><button onclick="logout()" class="text-red-500 font-bold">Logout</button></div>
+<div class="bg-white rounded-2xl p-4 shadow mb-5 space-y-3">
+<label class="block font-bold">Logo pic <input id="sLogo" type="file" accept="image/*" class="block mt-1 font-normal"></label>
+<button onclick="delSetting('logo')" class="text-red-500 font-bold">Logo Delete</button>
+<label class="block font-bold">Main Banner pic <input id="sBanner" type="file" accept="image/*" class="block mt-1 font-normal"></label>
+<button onclick="delSetting('banner')" class="text-red-500 font-bold">Banner Delete</button>
+<label class="block font-bold">Flash Sale Banner pic <input id="sFlash" type="file" accept="image/*" class="block mt-1 font-normal"></label>
+<button onclick="delSetting('flashBanner')" class="text-red-500 font-bold">Flash Banner Delete</button>
+<input id="sWhats" placeholder="WhatsApp number (01...)" class="w-full border rounded-lg px-3 py-2">
+<input id="sFb" placeholder="Facebook page/profile link" class="w-full border rounded-lg px-3 py-2">
+<div class="grid grid-cols-2 gap-2"><input id="sIn" type="number" placeholder="Dhaka vitore delivery ৳" class="border rounded-lg px-3 py-2"><input id="sOut" type="number" placeholder="Dhaka bahire delivery ৳" class="border rounded-lg px-3 py-2"></div>
+<input id="sBkash" placeholder="bKash number (na chaile faka)" class="w-full border rounded-lg px-3 py-2">
+<input id="sNagad" placeholder="Nagad number (na chaile faka)" class="w-full border rounded-lg px-3 py-2">
+<label class="flex gap-2 font-bold"><input id="sCod" type="checkbox" checked> Cash on Delivery chalu</label>
+<button onclick="saveSettings()" class="w-full bg-emerald-600 text-white font-bold rounded-full py-3">Settings Save</button>
 </div>
-<div class="bg-white rounded-2xl p-4 shadow mb-5">
+
+<b>Product jog korun</b>
+<div class="bg-white rounded-2xl p-4 shadow my-3">
 <input id="pName" placeholder="Product er nam" class="w-full border rounded-lg px-3 py-2 mb-2">
-<div class="grid grid-cols-2 gap-2 mb-2">
-<input id="pPrice" type="number" placeholder="Dam (৳)" class="border rounded-lg px-3 py-2">
-<input id="pOld" type="number" placeholder="Ager dam (chaile)" class="border rounded-lg px-3 py-2">
-</div>
-<input id="pCat" placeholder="Category (jemon: Chal, Tel, Snacks)" class="w-full border rounded-lg px-3 py-2 mb-2">
-<input id="pImg" placeholder="Chobir link (image URL)" class="w-full border rounded-lg px-3 py-2 mb-3">
-<button onclick="saveProduct()" class="w-full bg-emerald-600 text-white font-bold rounded-full py-3">Save Product</button>
-</div>
-<h3 class="font-bold mb-2">Product list</h3>
-<div id="adminList" class="space-y-2 mb-6"></div>
-<h3 class="font-bold mb-2">Order list</h3>
-<div id="orderList" class="space-y-2"></div>
-</div>
-</section>
+<div class="grid grid-cols-2 gap-2 mb-2"><input id="pPrice" type="number" placeholder="Dam (৳)" class="border rounded-lg px-3 py-2"><input id="pOld" type="number" placeholder="Ager dam" class="border rounded-lg px-3 py-2"></div>
+<input id="pCat" placeholder="Category" class="w-full border rounded-lg px-3 py-2 mb-2">
+<label class="block font-bold mb-2">Product pic direct dao <input id="pFile" type="file" accept="image/*" class="block mt-1 font-normal"></label>
+<label class="flex gap-2 font-bold mb-3"><input id="pFlash" type="checkbox"> Flash Sale product</label>
+<button onclick="saveProduct()" class="w-full bg-emerald-600 text-white font-bold rounded-full py-3">Save Product</button></div>
+<h3 class="font-bold mb-2">Product list</h3><div id="adminList" class="space-y-2 mb-6"></div>
+<h3 class="font-bold mb-2">Order list</h3><div id="orderList" class="space-y-2"></div>
+</div></section>
+<footer class="text-center text-gray-500 text-sm py-6">© Ahasan's Mart · <a href="#admin" class="underline">Admin</a></footer>
 
-<footer class="text-center text-gray-500 text-sm py-6">
-© Ahasan's Mart · <a href="#admin" class="underline">Admin</a>
-</footer><script>
+<script>
 const firebaseConfig={apiKey:"AIzaSyA8YtyHNDG7D6EOu13u652L5bTZptKyzPo",authDomain:"ahasan-s-mart.firebaseapp.com",projectId:"ahasan-s-mart",storageBucket:"ahasan-s-mart.firebasestorage.app",messagingSenderId:"389066126019",appId:"1:389066126019:web:da3865b0ed1b5c85152876",measurementId:"G-CZ6CDEHH79"};
-firebase.initializeApp(firebaseConfig);
-const db=firebase.firestore(),auth=firebase.auth();
-const ADMIN_UID="yFFLklnBQRWBt3Giw7k2j21HAUl2";
-let products=[],cart=JSON.parse(localStorage.getItem("cart")||"[]"),activeCat="Sob";
-const $=id=>document.getElementById(id);
+firebase.initializeApp(firebaseConfig);const db=firebase.firestore(),auth=firebase.auth();
+const ADMIN_UID="yFFLklnBQRWBt3Giw7k2j21HAUl2";const $=id=>document.getElementById(id);
 const money=n=>"৳"+Number(n||0).toLocaleString("en-IN");
+let products=[],cart=JSON.parse(localStorage.getItem("cart")||"[]"),activeCat="Sob";
+let S={whatsapp:"01831851030",facebook:"https://www.facebook.com/profile.php?id=61598270484228",deliveryInside:60,deliveryOutside:120,bkash:"",nagad:"",cod:true};
 
-db.collection("products").orderBy("createdAt","desc").onSnapshot(s=>{
-products=s.docs.map(d=>({id:d.id,...d.data()}));renderCats();render();renderAdmin();
-},e=>console.log(e));
+db.collection("settings").doc("site").onSnapshot(d=>{if(d.exists)S={...S,...d.data()};applySettings()});
+function applySettings(){
+ $("logoImg").src=S.logo||"";$("logoImg").classList.toggle("hidden",!S.logo);
+ $("bannerImg").src=S.banner||"";$("bannerImg").classList.toggle("hidden",!S.banner);$("bannerText").classList.toggle("hidden",!!S.banner);
+ $("flashImg").src=S.flashBanner||"";$("flashImg").classList.toggle("hidden",!S.flashBanner);
+ let wa=(S.whatsapp||"").replace(/\D/g,"");if(wa.startsWith("0"))wa="88"+wa;
+ $("waBtn").href="https://wa.me/"+wa;$("fbBtn").href=S.facebook||"#";
+ let opts=[];if(S.cod)opts.push('<option value="Cash on Delivery">Cash on Delivery</option>');
+ if(S.bkash)opts.push('<option value="bKash">bKash</option>');if(S.nagad)opts.push('<option value="Nagad">Nagad</option>');
+ $("cPay").innerHTML=opts.join("")||'<option value="Cash on Delivery">Cash on Delivery</option>';payInfo();renderCart();
+ if(!$("panel").classList.contains("hidden"))fillSettings();
+}
+function fillSettings(){$("sWhats").value=S.whatsapp||"";$("sFb").value=S.facebook||"";$("sIn").value=S.deliveryInside||0;$("sOut").value=S.deliveryOutside||0;$("sBkash").value=S.bkash||"";$("sNagad").value=S.nagad||"";$("sCod").checked=!!S.cod}
+function payInfo(){let v=$("cPay").value;$("payText").textContent=v=="bKash"?"bKash number: "+S.bkash:v=="Nagad"?"Nagad number: "+S.nagad:"Product hate peye taka din."}
+function imgData(file,max=900){return new Promise(r=>{if(!file)return r("");let i=new Image();i.onload=()=>{let c=document.createElement("canvas"),k=Math.min(1,max/i.width);c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.75))};i.src=URL.createObjectURL(file)})}
+async function saveSettings(){let d={whatsapp:$("sWhats").value.trim(),facebook:$("sFb").value.trim(),deliveryInside:Number($("sIn").value)||0,deliveryOutside:Number($("sOut").value)||0,bkash:$("sBkash").value.trim(),nagad:$("sNagad").value.trim(),cod:$("sCod").checked};
+ let a=await imgData($("sLogo").files[0],400),b=await imgData($("sBanner").files[0],1200),c=await imgData($("sFlash").files[0],1200);
+ if(a)d.logo=a;if(b)d.banner=b;if(c)d.flashBanner=c;
+ await db.collection("settings").doc("site").set(d,{merge:true});alert("Settings save hoyeche.")}
+async function delSetting(k){if(confirm("Delete korben?"))await db.collection("settings").doc("site").set({[k]:""},{merge:true})}
 
-function renderCats(){
-const cats=["Sob",...new Set(products.map(p=>p.category).filter(Boolean))];
-$("cats").innerHTML=cats.map(c=>`<button onclick="setCat('${c.replace(/'/g,"\\'")}')" class="whitespace-nowrap px-4 py-2 rounded-full font-bold ${c==activeCat?'bg-emerald-600 text-white':'bg-white'}">${c}</button>`).join("");
-}
-function setCat(c){activeCat=c;renderCats();render();}
-$("search").oninput=render;
-
-function render(){
-const q=$("search").value.toLowerCase();
-const list=products.filter(p=>(activeCat=="Sob"||p.category==activeCat)&&(p.name||"").toLowerCase().includes(q));
-$("empty").classList.toggle("hidden",list.length>0);
-$("grid").innerHTML=list.map(p=>`
-<div class="card bg-white rounded-2xl overflow-hidden shadow">
-<img src="${p.image||'https://placehold.co/400x400?text=Product'}" class="w-full" onerror="this.src='https://placehold.co/400x400?text=Product'">
-<div class="p-3">
-<div class="font-bold leading-tight">${p.name}</div>
-<div class="text-xs text-gray-500">${p.category||""}</div>
-<div class="mt-1"><span class="text-emerald-600 font-extrabold">${money(p.price)}</span>
-${p.oldPrice?`<span class="text-gray-400 line-through text-sm ml-1">${money(p.oldPrice)}</span>`:""}</div>
-<button onclick="addCart('${p.id}')" class="mt-2 w-full bg-emerald-600 text-white font-bold rounded-full py-2">Cart e Din</button>
-</div></div>`).join("");
-}
-
-function saveCart(){localStorage.setItem("cart",JSON.stringify(cart));renderCart();}
-function addCart(id){
-const p=products.find(x=>x.id==id),f=cart.find(x=>x.id==id);
-if(f)f.qty++;else cart.push({id,name:p.name,price:p.price,qty:1});
-saveCart();openCart();
-}
-function changeQty(id,d){
-const f=cart.find(x=>x.id==id);if(!f)return;f.qty+=d;
-if(f.qty<1)cart=cart.filter(x=>x.id!=id);saveCart();
-}
-function renderCart(){
-$("cartCount").textContent=cart.reduce((a,x)=>a+x.qty,0);
-$("cartItems").innerHTML=cart.length?cart.map(x=>`
-<div class="flex justify-between items-center py-2 border-b">
-<div><div class="font-bold">${x.name}</div><div class="text-emerald-600 font-bold">${money(x.price*x.qty)}</div></div>
-<div class="flex items-center gap-2">
-<button onclick="changeQty('${x.id}',-1)" class="w-8 h-8 bg-gray-100 rounded-full font-bold">−</button>
-<span class="font-bold">${x.qty}</span>
-<button onclick="changeQty('${x.id}',1)" class="w-8 h-8 bg-gray-100 rounded-full font-bold">+</button>
-</div></div>`).join(""):'<p class="text-gray-500 text-center py-8">Cart faka.</p>';
-$("cartTotal").textContent=money(cart.reduce((a,x)=>a+x.price*x.qty,0));
-}
-function openCart(){$("cartBox").classList.remove("hidden");}
-function closeCart(){$("cartBox").classList.add("hidden");}
-
-async function placeOrder(){
-if(!cart.length)return alert("Cart faka.");
-const name=$("cName").value.trim(),phone=$("cPhone").value.trim(),address=$("cAddr").value.trim();
-if(!name||!phone||!address)return alert("Nam, mobile ar thikana din.");
-await db.collection("orders").add({name,phone,address,items:cart,
-total:cart.reduce((a,x)=>a+x.price*x.qty,0),status:"new",
-createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-cart=[];saveCart();closeCart();alert("Order hoyeche! Dhonnobad.");
-}
-
-function route(){
-const admin=location.hash=="#admin";
-$("admin").classList.toggle("hidden",!admin);
-$("shop").classList.toggle("hidden",admin);
-}
-addEventListener("hashchange",route);route();
-
-async function login(){
-try{await auth.signInWithEmailAndPassword($("aEmail").value.trim(),$("aPass").value);}
-catch(e){alert("Login hoyni: "+e.message);}
-}
-function logout(){auth.signOut();}
-auth.onAuthStateChanged(u=>{
-const ok=u&&u.uid==ADMIN_UID;
-$("loginBox").classList.toggle("hidden",!!ok);
-$("panel").classList.toggle("hidden",!ok);
-if(u&&!ok)alert("Ei account admin na.");
-if(ok)loadOrders();
-});
-
-async function saveProduct(){
-const name=$("pName").value.trim(),price=Number($("pPrice").value);
-if(!name||!price)return alert("Nam ar dam din.");
-await db.collection("products").add({name,price,
-oldPrice:Number($("pOld").value)||null,
-category:$("pCat").value.trim()||"Onnanno",
-image:$("pImg").value.trim(),
-createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-["pName","pPrice","pOld","pCat","pImg"].forEach(i=>$(i).value="");
-alert("Product save hoyeche.");
-}
-function renderAdmin(){
-$("adminList").innerHTML=products.map(p=>`
-<div class="bg-white rounded-xl p-3 flex justify-between items-center shadow">
-<span><b>${p.name}</b> · ${money(p.price)}</span>
-<button onclick="delProduct('${p.id}')" class="text-red-500 font-bold">Delete</button>
-</div>`).join("");
-}
-async function delProduct(id){if(confirm("Delete korben?"))await db.collection("products").doc(id).delete();}
-
-function loadOrders(){
-db.collection("orders").orderBy("createdAt","desc").onSnapshot(s=>{
-$("orderList").innerHTML=s.docs.map(d=>{const o=d.data();return `
-<div class="bg-white rounded-xl p-3 shadow">
-<div class="flex justify-between"><b>${o.name}</b><b class="text-emerald-600">${money(o.total)}</b></div>
-<div class="text-sm text-gray-600">${o.phone}<br>${o.address}</div>
-<div class="text-sm mt-1">${(o.items||[]).map(i=>i.name+" × "+i.qty).join(", ")}</div>
-<button onclick="delOrder('${d.id}')" class="text-red-500 font-bold text-sm mt-2">Delete</button>
-</div>`;}).join("")||'<p class="text-gray-500">Order nai.</p>';
-});
-}
-async function delOrder(id){if(confirm("Delete korben?"))await db.collection("orders").doc(id).delete();}
+db.collection("products").orderBy("createdAt","desc").onSnapshot(s=>{products=s.docs.map(d=>({id:d.id,...d.data()}));renderCats();render();renderAdmin()});
+function renderCats(){let cats=["Sob",...new Set(products.map(p=>p.category).filter(Boolean))];$("cats").innerHTML=cats.map(c=>`<button onclick="setCat('${c.replace(/'/g,"\\'")}')" class="whitespace-nowrap px-4 py-2 rounded-full font-bold ${c==activeCat?'bg-emerald-600 text-white':'bg-white'}">${c}</button>`).join("")}
+function setCat(c){activeCat=c;renderCats();render()}$("search").oninput=render;
+function card(p){return `<div class="card bg-white rounded-2xl overflow-hidden shadow"><img src="${p.image||'https://placehold.co/400x400?text=Product'}" class="w-full"><div class="p-3"><div class="font-bold">${p.name}</div><div class="text-xs text-gray-500">${p.category||""}</div><div class="mt-1"><span class="text-emerald-600 font-extrabold">${money(p.price)}</span> ${p.oldPrice?`<span class="line-through text-gray-400 text-sm">${money(p.oldPrice)}</span>`:""}</div><button onclick="addCart('${p.id}')" class="mt-2 w-full bg-emerald-600 text-white font-bold rounded-full py-2">Cart e Din</button></div></div>`}
+function render(){let q=$("search").value.toLowerCase(),list=products.filter(p=>(activeCat=="Sob"||p.category==activeCat)&&(p.name||"").toLowerCase().includes(q));
+ let flash=list.filter(p=>p.flash),normal=list.filter(p=>!p.flash);
+ $("flashHead").classList.toggle("hidden",!flash.length&&!S.flashBanner);$("flashGrid").innerHTML=flash.map(card).join("");
+ $("grid").innerHTML=normal.map(card).join("");$("empty").classList.toggle("hidden",list.length>0)}
+function saveCart(){localStorage.setItem("cart",JSON.stringify(cart));renderCart()}
+function addCart(id){let p=products.find(x=>x.id==id),f=cart.find(x=>x.id==id);f?f.qty++:cart.push({id,name:p.name,price:p.price,qty:1});saveCart();openCart()}
+function changeQty(id,d){let f=cart.find(x=>x.id==id);f.qty+=d;if(f.qty<1)cart=cart.filter(x=>x.id!=id);saveCart()}
+function totals(){let sub=cart.reduce((a,x)=>a+x.price*x.qty,0),del=cart.length?Number($("cArea").value=="inside"?S.deliveryInside:S.deliveryOutside)||0:0;return{sub,del,total:sub+del}}
+function renderCart(){let t=totals();$("cartCount").textContent=cart.reduce((a,x)=>a+x.qty,0);
+ $("cartItems").innerHTML=cart.length?cart.map(x=>`<div class="flex justify-between py-2 border-b"><div><b>${x.name}</b><div class="text-emerald-600 font-bold">${money(x.price*x.qty)}</div></div><div class="flex gap-2 items-center"><button onclick="changeQty('${x.id}',-1)" class="w-8 h-8 bg-gray-100 rounded-full font-bold">−</button><b>${x.qty}</b><button onclick="changeQty('${x.id}',1)" class="w-8 h-8 bg-gray-100 rounded-full font-bold">+</button></div></div>`).join(""):'<p class="text-center text-gray-500 py-8">Cart faka.</p>';
+ $("subTotal").textContent=money(t.sub);$("delTotal").textContent=money(t.del);$("cartTotal").textContent=money(t.total)}
+function openCart(){$("cartBox").classList.remove("hidden")}function closeCart(){$("cartBox").classList.add("hidden")}
+async function placeOrder(){if(!cart.length)return alert("Cart faka.");let name=$("cName").value.trim(),phone=$("cPhone").value.trim(),address=$("cAddr").value.trim();
+ if(!name||!phone||!address)return alert("Nam, mobile ar thikana din.");let t=totals();
+ await db.collection("orders").add({name,phone,address,area:$("cArea").value,payment:$("cPay").value,items:cart,subtotal:t.sub,delivery:t.del,total:t.total,status:"new",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ cart=[];saveCart();closeCart();alert("Order hoyeche! Dhonnobad.")}
+function route(){let a=location.hash=="#admin";$("admin").classList.toggle("hidden",!a);$("shop").classList.toggle("hidden",a)}addEventListener("hashchange",route);route();
+async function login(){try{await auth.signInWithEmailAndPassword($("aEmail").value.trim(),$("aPass").value)}catch(e){alert("Login hoyni: "+e.message)}}
+function logout(){auth.signOut()}
+auth.onAuthStateChanged(u=>{let ok=u&&u.uid==ADMIN_UID;$("loginBox").classList.toggle("hidden",!!ok);$("panel").classList.toggle("hidden",!ok);if(u&&!ok)alert("Ei account admin na.");if(ok){fillSettings();loadOrders()}});
+async function saveProduct(){let name=$("pName").value.trim(),price=Number($("pPrice").value);if(!name||!price)return alert("Nam ar dam din.");
+ let image=await imgData($("pFile").files[0],800);
+ await db.collection("products").add({name,price,oldPrice:Number($("pOld").value)||null,category:$("pCat").value.trim()||"Onnanno",image,flash:$("pFlash").checked,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ ["pName","pPrice","pOld","pCat"].forEach(i=>$(i).value="");$("pFile").value="";$("pFlash").checked=false;alert("Product save hoyeche.")}
+function renderAdmin(){$("adminList").innerHTML=products.map(p=>`<div class="bg-white rounded-xl p-3 flex justify-between shadow"><span><b>${p.name}</b> ${p.flash?"⚡":""} · ${money(p.price)}</span><button onclick="delProduct('${p.id}')" class="text-red-500 font-bold">Delete</button></div>`).join("")}
+async function delProduct(id){if(confirm("Delete korben?"))await db.collection("products").doc(id).delete()}
+function loadOrders(){db.collection("orders").orderBy("createdAt","desc").onSnapshot(s=>{$("orderList").innerHTML=s.docs.map(d=>{let o=d.data();return `<div class="bg-white rounded-xl p-3 shadow"><div class="flex justify-between"><b>${o.name}</b><b class="text-emerald-600">${money(o.total)}</b></div><div class="text-sm text-gray-600">${o.phone}<br>${o.address}<br>Delivery: ${o.area||""} ${money(o.delivery)} · Payment: ${o.payment||""}</div><div class="text-sm mt-1">${(o.items||[]).map(i=>i.name+" × "+i.qty).join(", ")}</div><button onclick="delOrder('${d.id}')" class="text-red-500 font-bold text-sm mt-2">Delete</button></div>`}).join("")||'<p class="text-gray-500">Order nai.</p>'})}
+async function delOrder(id){if(confirm("Delete korben?"))await db.collection("orders").doc(id).delete()}
 renderCart();
-</script>
-</body>
-</html>
+</script></body></html>
